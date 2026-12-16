@@ -41,7 +41,7 @@ public class Member {
 
     public void changeEmail(String newEmail) {
         Objects.requireNonNull(newEmail, "email must not be null");
-        if(email.equals(newEmail)) {
+        if (email.equals(newEmail)) {
             return;
         }
         this.email = normalizeEmail(newEmail);

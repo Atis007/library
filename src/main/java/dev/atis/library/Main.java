@@ -1,142 +1,116 @@
 package dev.atis.library;
 
-import dev.atis.library.model.*;
+import dev.atis.library.model.Book;
+import dev.atis.library.model.Genre;
+import dev.atis.library.model.Loan;
+import dev.atis.library.model.LoanStatus;
+import dev.atis.library.model.Member;
+import dev.atis.library.repository.Library;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Comparator;
 
 public class Main {
 
     public static void main(String[] args) {
-        System.out.println("--- Genre: constants ---");
-        for (Genre genre : Genre.values()) {
-            System.out.println(genre + " -> " + genre.displayName());
+        System.out.println("=== Library ===");
+        Book effectiveJava = book("9780134685991", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY);
+        Library library = new Library();
+        library.addBooks(
+                effectiveJava,
+                book("9780132350884", "Clean Code", "Robert C. Martin", 2008, Genre.TECHNOLOGY),
+                book("9780134494166", "Clean Architecture", "Robert C. Martin", 2017, Genre.TECHNOLOGY),
+                book("9780201633610", "Design Patterns", "Erich Gamma", 1994, Genre.TECHNOLOGY),
+                book("9780547928227", "The Hobbit", "J. R. R. Tolkien", 1937, Genre.FICTION),
+                book("9780553380163", "A Brief History of Time", "Stephen Hawking", 1988, Genre.SCIENCE),
+                book("9780345539434", "Cosmos", "Carl Sagan", 1980, Genre.SCIENCE)
+        );
+        System.out.println("Size: " + library.size());
+
+        try {
+            library.addBook(book("9780134685991", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Duplicate rejected: " + e.getClass().getSimpleName());
         }
 
-        System.out.println();
-        System.out.println("--- Genre: round trip ---");
-        for (Genre genre : Genre.values()) {
-            Genre found = Genre.fromDisplayName(genre.displayName());
-            System.out.println(genre + " found: " + (found == genre));
+        int n = 1;
+        for (Book book : library) {
+            System.out.println(n + ". " + book);
+            n++;
         }
 
-        System.out.println();
-        System.out.println("--- Genre: failing lookups ---");
-        lookup("Science");
-        lookup("science");
-        lookup(" Science");
-        lookup("Poetry");
-        lookup("SCIENCE");
-        lookup(null);
-
-        System.out.println();
-        System.out.println("--- LoanStatus ---");
-        for (LoanStatus status : LoanStatus.values()) {
-            System.out.println(status + " open: " + status.isOpen());
+        System.out.println("=== Sorted by year ===");
+        Book[] sorted = library.toArray();
+        Arrays.sort(sorted, new Comparator<Book>() {
+            @Override
+            public int compare(Book a, Book b) {
+                return Integer.compare(a.year(), b.year());
+            }
+        });
+        String years = "";
+        for (int i = 0; i < sorted.length; i++) {
+            if (i > 0) {
+                years += " ";
+            }
+            years += sorted[i].year();
         }
+        System.out.println(years);
 
-        System.out.println();
-        System.out.println("--- Book ---");
-        Book effectiveJava = new Book.Builder()
-                .isbn("9780134685991")
-                .title("Effective Java")
-                .author("Joshua Bloch")
-                .year(2018)
-                .genre(Genre.TECHNOLOGY)
+        System.out.println("=== References ===");
+        Member alice = new Member("Alice", "alice@example.com");
+        Member sameAlice = alice;
+        sameAlice.changeEmail("alice@library.org");
+        System.out.println(alice);
+
+        replace(alice);
+        System.out.println(alice.name());
+
+        Member carol = new Member("Carol");
+        System.out.println("Carol has id " + carol.id());
+
+        String literalIsbn = "9780134685991";
+        String newIsbn = new String("9780134685991");
+        System.out.println(literalIsbn == newIsbn);
+        System.out.println(literalIsbn.equals(newIsbn));
+
+        Integer x = 127;
+        Integer y = 127;
+        System.out.println(x == y);
+        Integer p = 128;
+        Integer q = 128;
+        System.out.println(p == q);
+
+        System.out.println("=== Loan ===");
+        Loan loan = new Loan(alice, effectiveJava, LocalDate.of(2026, 1, 5));
+        System.out.println("Due: " + loan.dueOn());
+        System.out.println(loan.status(LocalDate.of(2026, 1, 10)));
+        System.out.println(loan.status(LocalDate.of(2026, 1, 25)));
+
+        loan.markReturned(LocalDate.of(2026, 1, 20));
+        System.out.println("Returned: " + loan.returnedOn());
+
+        LoanStatus status = loan.status(LocalDate.of(2026, 1, 25));
+        System.out.println(status + " open=" + status.isOpen());
+
+        try {
+            loan.markReturned(LocalDate.of(2026, 1, 21));
+        } catch (IllegalStateException e) {
+            System.out.println("Second return rejected: " + e.getClass().getSimpleName());
+        }
+    }
+
+    static void replace(Member m) {
+        m = new Member("Bob");
+    }
+
+    private static Book book(String isbn, String title, String author, int year, Genre genre) {
+        return new Book.Builder()
+                .isbn(isbn)
+                .title(title)
+                .author(author)
+                .year(year)
+                .genre(genre)
                 .build();
-        System.out.println(effectiveJava);
-
-        System.out.println();
-        System.out.println("--- Member: creation ---");
-        Member anna = new Member("Anna", "anna@example.com");
-        Member bela = new Member("Bela");
-        Member cili = new Member("Cili", "   ");
-        System.out.println(anna);
-        System.out.println(bela);
-        System.out.println(cili);
-
-        System.out.println();
-        System.out.println("--- Member: failing creation ---");
-        createMember(null, "x@example.com");
-        createMember("   ", "x@example.com");
-        createMember("Erik", null);
-
-        System.out.println();
-        System.out.println("--- Member: id not used up by failed creation ---");
-        Member dani = new Member("Dani");
-        System.out.println(dani);
-
-        System.out.println();
-        System.out.println("--- Member: changeEmail ---");
-        anna.changeEmail("");
-        System.out.println(anna);
-        anna.changeEmail("anna.new@example.com");
-        System.out.println(anna);
-
-        System.out.println();
-        System.out.println("--- Member: equals ---");
-        System.out.println("anna equals anna: " + anna.equals(anna));
-        System.out.println("anna equals bela: " + anna.equals(bela));
-
-        System.out.println();
-        System.out.println("--- Loan: dates ---");
-        Loan loan = new Loan(anna, effectiveJava, LocalDate.of(2026, 12, 1));
-        System.out.println("loanedOn: " + loan.loanedOn());
-        System.out.println("dueOn: " + loan.dueOn());
-        System.out.println("returnedOn: " + loan.returnedOn());
-
-        System.out.println();
-        System.out.println("--- Loan: status while out ---");
-        printStatus(loan, LocalDate.of(2026, 12, 10));
-        printStatus(loan, LocalDate.of(2026, 12, 15));
-        printStatus(loan, LocalDate.of(2026, 12, 16));
-
-        System.out.println();
-        System.out.println("--- Loan: failing markReturned ---");
-        markReturned(loan, LocalDate.of(2026, 11, 30));
-        markReturned(loan, null);
-
-        System.out.println();
-        System.out.println("--- Loan: markReturned ---");
-        markReturned(loan, LocalDate.of(2026, 12, 16));
-        System.out.println("returnedOn: " + loan.returnedOn());
-        printStatus(loan, LocalDate.of(2026, 12, 20));
-        printStatus(loan, LocalDate.of(2026, 12, 5));
-        markReturned(loan, LocalDate.of(2026, 12, 17));
-
-        System.out.println();
-        System.out.println("--- Loan: returned on the day of borrowing ---");
-        Loan sameDay = new Loan(bela, effectiveJava, LocalDate.of(2026, 12, 1));
-        markReturned(sameDay, LocalDate.of(2026, 12, 1));
-        printStatus(sameDay, LocalDate.of(2026, 12, 1));
     }
-
-    private static void createMember(String name, String email) {
-        try {
-            System.out.println(new Member(name, email));
-        } catch (IllegalArgumentException | NullPointerException e) {
-            System.out.println("\"" + name + "\", \"" + email + "\" -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
-        }
-    }
-
-    private static void lookup(String name) {
-        try {
-            System.out.println("\"" + name + "\" -> " + Genre.fromDisplayName(name));
-        } catch (IllegalArgumentException | NullPointerException e) {
-            System.out.println("\"" + name + "\" -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
-        }
-    }
-
-    private static void printStatus(Loan loan, LocalDate today) {
-        System.out.println("status on " + today + ": " + loan.status(today));
-    }
-
-    private static void markReturned(Loan loan, LocalDate date) {
-        try {
-            loan.markReturned(date);
-            System.out.println("markReturned(" + date + ") -> ok");
-        } catch (IllegalArgumentException | IllegalStateException | NullPointerException e) {
-            System.out.println("markReturned(" + date + ") -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
-        }
-    }
-
 }

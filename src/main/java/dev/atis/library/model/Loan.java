@@ -13,6 +13,10 @@ public class Loan {
     private LocalDate returnedOn;
 
     public Loan(Member member, Book book, LocalDate loanDate) {
+        Objects.requireNonNull(member, "member must not be null");
+        Objects.requireNonNull(book, "book must not be null");
+        Objects.requireNonNull(loanDate, "loanDate must not be null");
+
         this.member = member;
         this.book = book;
         this.loanDate = loanDate;
@@ -40,23 +44,25 @@ public class Loan {
 
     public void markReturned(LocalDate date) {
         Objects.requireNonNull(date, "date must not be null");
-        if(returnedOn != null) {
+        if (returnedOn != null) {
             throw new IllegalStateException("Loan is already returned");
         }
 
-        if(date.isBefore(loanDate)) {
+        if (date.isBefore(loanDate)) {
             throw new IllegalArgumentException("Return date must not be before loan date");
         }
 
         returnedOn = date;
     }
 
-    public LoanStatus status(LocalDate today){
-        if(returnedOn != null) {
+    public LoanStatus status(LocalDate today) {
+        Objects.requireNonNull(today, "today's date must not be null");
+
+        if (returnedOn != null) {
             return LoanStatus.RETURNED;
         }
 
-        if(today.isAfter(dueOn())) {
+        if (today.isAfter(dueOn())) {
             return LoanStatus.OVERDUE;
         }
 
