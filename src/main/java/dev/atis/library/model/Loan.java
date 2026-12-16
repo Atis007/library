@@ -1,11 +1,11 @@
 package dev.atis.library.model;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
+import java.util.Optional;
 
 public class Loan {
-
-    private static final int LOAN_DAYS = 14;
 
     private final Member member;
     private final Book book;
@@ -35,11 +35,11 @@ public class Loan {
     }
 
     public LocalDate dueOn() {
-        return loanDate.plusDays(LOAN_DAYS);
+        return loanDate.plusDays(member.loanPeriodDays());
     }
 
-    public LocalDate returnedOn() {
-        return returnedOn;
+    public Optional<LocalDate> returnedOn() {
+        return Optional.of(returnedOn);
     }
 
     public void markReturned(LocalDate date) {
@@ -67,5 +67,13 @@ public class Loan {
         }
 
         return LoanStatus.ACTIVE;
+    }
+
+    public long lateFeeInCents() {
+        if (returnedOn == null) {
+            throw new IllegalStateException("Loan is not returned yet");
+        }
+        long daysLate = Math.max(0, ChronoUnit.DAYS.between(dueOn(), returnedOn));
+        return member.lateFeeRule().feeInCents(daysLate);
     }
 }
