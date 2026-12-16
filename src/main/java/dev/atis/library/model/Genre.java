@@ -12,7 +12,12 @@
             this.displayName = displayName;
         }
 
-        public String getDisplayName() {
+        public String displayName() {
+            return displayName;
+        }
+
+        @Override
+        public String toString() {
             return displayName;
         }
 
@@ -20,7 +25,7 @@
             Objects.requireNonNull(displayName, "displayName must not be null");
 
             for (Genre genre : Genre.values()) {
-                if (genre.getDisplayName().equals(displayName)) {
+                if (genre.displayName().equals(displayName)) {
                     return genre;
                 }
             }
