@@ -1,6 +1,7 @@
 package dev.atis.library;
 
 import dev.atis.library.model.Genre;
+import dev.atis.library.model.LoanStatus;
 
 public class Main {
 
@@ -25,6 +26,12 @@ public class Main {
         lookup("Poetry");
         lookup("SCIENCE");
         lookup(null);
+
+        System.out.println();
+        System.out.println("--- LoanStatus ---");
+        for (LoanStatus status : LoanStatus.values()) {
+            System.out.println(status + " open: " + status.isOpen());
+        }
     }
 
     private static void lookup(String name) {
@@ -34,4 +41,5 @@ public class Main {
             System.out.println("\"" + name + "\" -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
+
 }
