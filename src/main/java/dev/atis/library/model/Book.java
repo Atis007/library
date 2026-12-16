@@ -1,13 +1,25 @@
 package dev.atis.library.model;
 
+import java.util.Comparator;
 import java.util.Objects;
 
-public final class Book {
+public final class Book implements Comparable<Book> {
     private final String isbn;
     private final String title;
     private final String author;
     private final int year;
     private final Genre genre;
+
+    public static final Comparator<Book> BY_YEAR_THEN_TITLE = new Comparator<Book>() {
+        @Override
+        public int compare(Book a, Book b) {
+            int byYear = Integer.compare(a.year(), b.year());
+            if (byYear != 0) {
+                return byYear;
+            }
+            return a.title().compareTo(b.title());
+        }
+    };
 
     private Book(String isbn, String title, String author, int year, Genre genre) {
         this.isbn = isbn;
@@ -56,6 +68,11 @@ public final class Book {
     @Override
     public String toString() {
         return "\"" + title + "\" by " + author + " (" + year + ")";
+    }
+
+    @Override
+    public int compareTo(Book other) {
+        return this.isbn.compareTo(other.isbn);
     }
 
     public static class Builder {
