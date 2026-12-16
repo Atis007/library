@@ -1,4 +1,6 @@
 package dev.atis.library.model;
 
-public class LateFeeRule {
+@FunctionalInterface
+public interface LateFeeRule {
+    long feeInCents(long daysLate);
 }
