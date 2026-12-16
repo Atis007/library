@@ -2,7 +2,7 @@ package dev.atis.library.model;
 
 import java.util.Objects;
 
-public class Member {
+public abstract sealed class Member permits StudentMember, AdultMember, SeniorMember {
     private static final String DEFAULT_EMAIL = "unknown@library.local";
 
     private static int nextId = 1;
@@ -10,7 +10,7 @@ public class Member {
     private final String name;
     private String email;
 
-    public Member(String name, String email) {
+    protected Member(String name, String email) {
         Objects.requireNonNull(name, "name must not be null");
         Objects.requireNonNull(email, "email must not be null");
 
@@ -23,9 +23,6 @@ public class Member {
         id = nextId++;
     }
 
-    public Member(String name) {
-        this(name, DEFAULT_EMAIL);
-    }
 
     public int id() {
         return id;
@@ -41,14 +38,17 @@ public class Member {
 
     public void changeEmail(String newEmail) {
         Objects.requireNonNull(newEmail, "email must not be null");
-        if (email.equals(newEmail)) {
-            return;
-        }
         this.email = normalizeEmail(newEmail);
     }
 
+    public abstract int maxActiveLoans();
+
+    public abstract int loanPeriodDays();
+
+    public abstract LateFeeRule lateFeeRule();
+
     @Override
-    public boolean equals(Object o) {
+    public final boolean equals(Object o) {
         if (this == o) {
             return true;
         }
@@ -59,16 +59,16 @@ public class Member {
     }
 
     @Override
-    public int hashCode() {
+    public final int hashCode() {
         return id;
     }
 
     @Override
     public String toString() {
-        return "Member " +
-                "#" + id +
-                ' ' + name + ' ' +
-                "<" + email + '>';
+        return getClass().getSimpleName() +
+                " #" + id +
+                " " + name +
+                " <" + email + ">";
     }
 
     private static String normalizeEmail(String email) {
