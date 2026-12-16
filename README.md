@@ -79,7 +79,7 @@ The smallest complete model, written with the language basics only.
 - `Book` as a final, immutable class built through a static nested `Builder`. A missing field makes `build()` throw `IllegalStateException`. The publication year must be between 1450 and 2100.
 - `Member` with a static id counter and constructor chaining through `this(...)`.
 - `Loan` with a nullable return date and a 14-day due period.
-- `Library` implementing `Iterable<Book>` over a plain array, with its own inner iterator class and a varargs method for adding books.
+- `InMemoryBookRepository` implementing `Iterable<Book>` over a plain array, with its own inner iterator class and a varargs method for adding books.
 - Sorting with an anonymous `Comparator`.
 - Small experiments on reference aliasing, pass-by-value, `String` comparison with `==` versus `equals`, and the `Integer` cache.
 

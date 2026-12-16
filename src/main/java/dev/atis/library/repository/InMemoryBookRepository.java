@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
-public class Library implements Iterable<Book> {
+public class InMemoryBookRepository implements Iterable<Book> {
 
     private Book[] books = new Book[4];
     private int sizeUsed = 0;

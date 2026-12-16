@@ -5,7 +5,7 @@ import dev.atis.library.model.Genre;
 import dev.atis.library.model.Loan;
 import dev.atis.library.model.LoanStatus;
 import dev.atis.library.model.Member;
-import dev.atis.library.repository.Library;
+import dev.atis.library.repository.InMemoryBookRepository;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -16,8 +16,8 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("=== Library ===");
         Book effectiveJava = book("9780134685991", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY);
-        Library library = new Library();
-        library.addBooks(
+        InMemoryBookRepository inMemoryBookRepository = new InMemoryBookRepository();
+        inMemoryBookRepository.addBooks(
                 effectiveJava,
                 book("9780132350884", "Clean Code", "Robert C. Martin", 2008, Genre.TECHNOLOGY),
                 book("9780134494166", "Clean Architecture", "Robert C. Martin", 2017, Genre.TECHNOLOGY),
@@ -26,22 +26,22 @@ public class Main {
                 book("9780553380163", "A Brief History of Time", "Stephen Hawking", 1988, Genre.SCIENCE),
                 book("9780345539434", "Cosmos", "Carl Sagan", 1980, Genre.SCIENCE)
         );
-        System.out.println("Size: " + library.size());
+        System.out.println("Size: " + inMemoryBookRepository.size());
 
         try {
-            library.addBook(book("9780134685991", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY));
+            inMemoryBookRepository.addBook(book("9780134685991", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY));
         } catch (IllegalArgumentException e) {
             System.out.println("Duplicate rejected: " + e.getClass().getSimpleName());
         }
 
         int n = 1;
-        for (Book book : library) {
+        for (Book book : inMemoryBookRepository) {
             System.out.println(n + ". " + book);
             n++;
         }
 
         System.out.println("=== Sorted by year ===");
-        Book[] sorted = library.toArray();
+        Book[] sorted = inMemoryBookRepository.toArray();
         Arrays.sort(sorted, new Comparator<Book>() {
             @Override
             public int compare(Book a, Book b) {
