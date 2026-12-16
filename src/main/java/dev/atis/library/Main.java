@@ -1,9 +1,8 @@
 package dev.atis.library;
 
-import dev.atis.library.model.Book;
-import dev.atis.library.model.Genre;
-import dev.atis.library.model.LoanStatus;
-import dev.atis.library.model.Member;
+import dev.atis.library.model.*;
+
+import java.time.LocalDate;
 
 public class Main {
 
@@ -77,6 +76,38 @@ public class Main {
         System.out.println("--- Member: equals ---");
         System.out.println("anna equals anna: " + anna.equals(anna));
         System.out.println("anna equals bela: " + anna.equals(bela));
+
+        System.out.println();
+        System.out.println("--- Loan: dates ---");
+        Loan loan = new Loan(anna, effectiveJava, LocalDate.of(2026, 12, 1));
+        System.out.println("loanedOn: " + loan.loanedOn());
+        System.out.println("dueOn: " + loan.dueOn());
+        System.out.println("returnedOn: " + loan.returnedOn());
+
+        System.out.println();
+        System.out.println("--- Loan: status while out ---");
+        printStatus(loan, LocalDate.of(2026, 12, 10));
+        printStatus(loan, LocalDate.of(2026, 12, 15));
+        printStatus(loan, LocalDate.of(2026, 12, 16));
+
+        System.out.println();
+        System.out.println("--- Loan: failing markReturned ---");
+        markReturned(loan, LocalDate.of(2026, 11, 30));
+        markReturned(loan, null);
+
+        System.out.println();
+        System.out.println("--- Loan: markReturned ---");
+        markReturned(loan, LocalDate.of(2026, 12, 16));
+        System.out.println("returnedOn: " + loan.returnedOn());
+        printStatus(loan, LocalDate.of(2026, 12, 20));
+        printStatus(loan, LocalDate.of(2026, 12, 5));
+        markReturned(loan, LocalDate.of(2026, 12, 17));
+
+        System.out.println();
+        System.out.println("--- Loan: returned on the day of borrowing ---");
+        Loan sameDay = new Loan(bela, effectiveJava, LocalDate.of(2026, 12, 1));
+        markReturned(sameDay, LocalDate.of(2026, 12, 1));
+        printStatus(sameDay, LocalDate.of(2026, 12, 1));
     }
 
     private static void createMember(String name, String email) {
@@ -92,6 +123,19 @@ public class Main {
             System.out.println("\"" + name + "\" -> " + Genre.fromDisplayName(name));
         } catch (IllegalArgumentException | NullPointerException e) {
             System.out.println("\"" + name + "\" -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+    }
+
+    private static void printStatus(Loan loan, LocalDate today) {
+        System.out.println("status on " + today + ": " + loan.status(today));
+    }
+
+    private static void markReturned(Loan loan, LocalDate date) {
+        try {
+            loan.markReturned(date);
+            System.out.println("markReturned(" + date + ") -> ok");
+        } catch (IllegalArgumentException | IllegalStateException | NullPointerException e) {
+            System.out.println("markReturned(" + date + ") -> " + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 

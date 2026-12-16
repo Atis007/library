@@ -1,4 +1,65 @@
 package dev.atis.library.model;
 
+import java.time.LocalDate;
+import java.util.Objects;
+
 public class Loan {
+
+    private static final int LOAN_DAYS = 14;
+
+    private final Member member;
+    private final Book book;
+    private final LocalDate loanDate;
+    private LocalDate returnedOn;
+
+    public Loan(Member member, Book book, LocalDate loanDate) {
+        this.member = member;
+        this.book = book;
+        this.loanDate = loanDate;
+    }
+
+    public Member member() {
+        return member;
+    }
+
+    public Book book() {
+        return book;
+    }
+
+    public LocalDate loanedOn() {
+        return loanDate;
+    }
+
+    public LocalDate dueOn() {
+        return loanDate.plusDays(LOAN_DAYS);
+    }
+
+    public LocalDate returnedOn() {
+        return returnedOn;
+    }
+
+    public void markReturned(LocalDate date) {
+        Objects.requireNonNull(date, "date must not be null");
+        if(returnedOn != null) {
+            throw new IllegalStateException("Loan is already returned");
+        }
+
+        if(date.isBefore(loanDate)) {
+            throw new IllegalArgumentException("Return date must not be before loan date");
+        }
+
+        returnedOn = date;
+    }
+
+    public LoanStatus status(LocalDate today){
+        if(returnedOn != null) {
+            return LoanStatus.RETURNED;
+        }
+
+        if(today.isAfter(dueOn())) {
+            return LoanStatus.OVERDUE;
+        }
+
+        return LoanStatus.ACTIVE;
+    }
 }
