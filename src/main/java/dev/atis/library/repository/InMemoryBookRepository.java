@@ -5,12 +5,14 @@ import dev.atis.library.model.Book;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 
-public class InMemoryBookRepository implements Iterable<Book> {
+public class InMemoryBookRepository implements Iterable<Book>, BookRepository {
 
     private Book[] books = new Book[4];
     private int sizeUsed = 0;
 
+    @Override
     public void addBook(Book book) {
         Objects.requireNonNull(book, "book must not be null");
 
@@ -36,6 +38,7 @@ public class InMemoryBookRepository implements Iterable<Book> {
         }
     }
 
+    @Override
     public int size() {
         return sizeUsed;
     }
@@ -47,15 +50,16 @@ public class InMemoryBookRepository implements Iterable<Book> {
         return books[index];
     }
 
-    public Book findByIsbn(String isbn) {
+    @Override
+    public Optional<Book> findByIsbn(String isbn) {
         Objects.requireNonNull(isbn, "isbn must not be null");
 
         for (Book book : this) {
             if (Objects.equals(book.isbn(), isbn)) {
-                return book;
+                return Optional.of(book);
             }
         }
-        return null;
+        return Optional.empty();
     }
 
     public Book[] toArray() {
