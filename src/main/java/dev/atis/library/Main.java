@@ -14,12 +14,14 @@ import dev.atis.library.exception.LoanLimitExceededException;
 import dev.atis.library.model.Loan;
 import dev.atis.library.service.LoanService;
 import java.time.LocalDate;
+import dev.atis.library.util.CollectionUtils;
+import java.util.ArrayList;
 
 import java.util.List;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws LoanLimitExceededException, BookNotAvailableException {
         List<Book> books = sampleBooks();
         Member sam = new StudentMember("Sam", "sam@uni.edu");
         Member anna = new AdultMember("Anna", "anna@example.com");
@@ -29,6 +31,7 @@ public class Main {
         checkIdentifiable(books, sam);
         checkRepository(books);
         checkLoanService(books, sam);
+        checkCollectionUtils(books);
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -123,5 +126,22 @@ public class Main {
         } catch (NotFoundException e) {
             check("checkout(Sam, 0000000000000)", e.getClass().getSimpleName(), "NotFoundException");
         }
+    }
+
+    private static void checkCollectionUtils(List<Book> books) {
+        System.out.println("=== CollectionUtils ===");
+        check("maxOf(List.of(3, 9, 4))", CollectionUtils.maxOf(List.of(3, 9, 4)), "Optional[9]");
+        check("maxOf(List.of(\"pear\", \"apple\"))", CollectionUtils.maxOf(List.of("pear", "apple")), "Optional[pear]");
+        check("maxOf(List.of())", CollectionUtils.maxOf(List.of()), "Optional.empty");
+        check("maxOf(sample books)", CollectionUtils.maxOf(books),
+                "Optional[\"A Brief History of Time\" by Stephen Hawking (1988)]");
+
+        List<Object> objects = new ArrayList<>();
+        CollectionUtils.copyInto(objects, List.of("a", "b"));
+        check("copyInto(List<Object>, List<String>)", objects, "[a, b]");
+
+        // copyInto(List<String>, List<Object>);
+        // List<String> strings = new ArrayList<>();
+        // CollectionUtils.copyInto(strings, objects);
     }
 }
