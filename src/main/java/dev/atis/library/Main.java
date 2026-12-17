@@ -13,9 +13,14 @@ import dev.atis.library.exception.BookNotAvailableException;
 import dev.atis.library.exception.LoanLimitExceededException;
 import dev.atis.library.model.Loan;
 import dev.atis.library.service.LoanService;
+
 import java.time.LocalDate;
+
 import dev.atis.library.util.CollectionUtils;
+
 import java.util.ArrayList;
+
+import dev.atis.library.util.IsbnValidator;
 
 import java.util.List;
 
@@ -32,6 +37,7 @@ public class Main {
         checkRepository(books);
         checkLoanService(books, sam);
         checkCollectionUtils(books);
+        checkIsbnValidator();
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -143,5 +149,34 @@ public class Main {
         // copyInto(List<String>, List<Object>);
         // List<String> strings = new ArrayList<>();
         // CollectionUtils.copyInto(strings, objects);
+    }
+
+    private static void checkIsValid(String isbn, boolean expected) {
+        String label = isbn == null ? "isValid(null)" : "isValid(\"" + isbn + "\")";
+        check(label, IsbnValidator.isValid(isbn), expected);
+    }
+
+    private static void checkIsbnValidator() {
+        System.out.println("=== IsbnValidator ===");
+        checkIsValid("9780134685991", true);
+        checkIsValid("978-0-13-468599-1", true);
+        checkIsValid("978 0 13 468599 1", true);
+        checkIsValid("978-0-13-468599-2", false);
+        checkIsValid("97801346859911", false);
+        checkIsValid("978--0134685991", false);
+        checkIsValid("978-0 13-468599 1", false);
+        checkIsValid(" 9780134685991", false);
+        checkIsValid("", false);
+        checkIsValid(null, false);
+
+        check("normalize(\"978-0-13-468599-1\")", IsbnValidator.normalize("978-0-13-468599-1"), "9780134685991");
+        check("normalize(\" 978 0 13 468599 1 \")", IsbnValidator.normalize(" 978 0 13 468599 1 "), "9780134685991");
+
+        try {
+            IsbnValidator.normalize("978-0-13-468599-2");
+            check("normalize(\"978-0-13-468599-2\")", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("normalize(\"978-0-13-468599-2\")", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
     }
 }
