@@ -12,6 +12,7 @@ import dev.atis.library.repository.Repository;
 import dev.atis.library.exception.BookNotAvailableException;
 import dev.atis.library.exception.LoanLimitExceededException;
 import dev.atis.library.model.Loan;
+import dev.atis.library.service.LoanReport;
 import dev.atis.library.service.LoanService;
 
 import java.time.LocalDate;
@@ -42,6 +43,8 @@ public class Main {
         checkBookBuilder();
         checkMemberAndGenre();
         checkNameFormatter();
+        List<Loan> loans = loanFixture(books, sam, anna, sid);
+        checkLoanReport(loans);
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -267,5 +270,34 @@ public class Main {
         checkDisplayName("Madonna", "Madonna");
         checkDisplayName("Smith, John Paul", "Smith, John Paul");
         checkDisplayName("O'Brien, Pat", "O'Brien, Pat");
+    }
+
+    private static List<Loan> loanFixture(List<Book> books, Member sam, Member anna, Member sid) {
+        Book effectiveJava = books.get(0);
+        Book cleanCode = books.get(1);
+        Book hobbit = books.get(4);
+        Book cosmos = books.get(6);
+
+        Loan loan1 = new Loan(sam, effectiveJava, LocalDate.of(2026, 2, 1));
+        loan1.markReturned(LocalDate.of(2026, 2, 27));
+        Loan loan2 = new Loan(sam, cleanCode, LocalDate.of(2026, 2, 1));
+        loan2.markReturned(LocalDate.of(2026, 3, 1));
+        Loan loan3 = new Loan(anna, hobbit, LocalDate.of(2026, 2, 20));
+        Loan loan4 = new Loan(anna, effectiveJava, LocalDate.of(2026, 3, 1));
+        Loan loan5 = new Loan(sid, cosmos, LocalDate.of(2026, 1, 10));
+        Loan loan6 = new Loan(sid, effectiveJava, LocalDate.of(2026, 1, 5));
+        loan6.markReturned(LocalDate.of(2026, 1, 30));
+
+        return List.of(loan1, loan2, loan3, loan4, loan5, loan6);
+    }
+
+    private static void checkLoanReport(List<Loan> loans) {
+        System.out.println("=== LoanReport ===");
+        LocalDate today = LocalDate.of(2026, 3, 1);
+
+        String report = LoanReport.format(List.of(loans.get(2), loans.get(4)), today);
+        check("format(loans 3 and 5)", report.replace("\n", "\\n"),
+                "Loans on 2026-03-01 (2)\\n1. Anna | The Hobbit | due 2026-03-06 | ACTIVE\\n2. Sid | Cosmos | due 2026-02-07 | OVERDUE");
+        check("format(empty list)", LoanReport.format(List.of(), today), "Loans on 2026-03-01 (0)");
     }
 }
