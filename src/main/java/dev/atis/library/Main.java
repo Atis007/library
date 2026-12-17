@@ -6,6 +6,9 @@ import dev.atis.library.model.Genre;
 import dev.atis.library.model.Member;
 import dev.atis.library.model.SeniorMember;
 import dev.atis.library.model.StudentMember;
+import dev.atis.library.exception.NotFoundException;
+import dev.atis.library.repository.InMemoryRepository;
+import dev.atis.library.repository.Repository;
 
 import java.util.List;
 
@@ -19,6 +22,7 @@ public class Main {
         Member tom = new AdultMember("Tom", "tom@example.com");
 
         checkIdentifiable(books, sam);
+        checkRepository(books);
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -51,5 +55,52 @@ public class Main {
         System.out.println("=== Identifiable ===");
         check("Effective Java key()", books.get(0).key(), "9780134685991");
         check("Sam key()", sam.key(), 1);
+    }
+
+    private static Repository<Book, String> repositoryOf(List<Book> books) {
+        Repository<Book, String> repository = new InMemoryRepository<>();
+        for (Book book : books) {
+            repository.add(book);
+        }
+        return repository;
+    }
+
+    private static void checkRepository(List<Book> books) {
+        System.out.println("=== InMemoryRepository ===");
+        Repository<Book, String> repository = repositoryOf(books);
+        check("count()", repository.count(), 7);
+
+        try {
+            repository.add(books.get(0));
+            check("add(Effective Java) again", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("add(Effective Java) again", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        check("findByKey(9780547928227)", repository.findByKey("9780547928227"),
+                "Optional[\"The Hobbit\" by J. R. R. Tolkien (1937)]");
+        check("findByKey(0000000000000)", repository.findByKey("0000000000000"), "Optional.empty");
+
+        try {
+            repository.requireByKey("0000000000000");
+            check("requireByKey(0000000000000)", "no exception", "NotFoundException");
+        } catch (NotFoundException e) {
+            check("requireByKey(0000000000000)", e.getClass().getSimpleName(), "NotFoundException");
+        }
+
+        List<Book> snapshot = repository.findAll();
+        check("findAll() first title", snapshot.get(0).title(), "Effective Java");
+
+        try {
+            snapshot.clear();
+            check("findAll().clear()", "no exception", "UnsupportedOperationException");
+        } catch (UnsupportedOperationException e) {
+            check("findAll().clear()", e.getClass().getSimpleName(), "UnsupportedOperationException");
+        }
+
+        check("remove(9780547928227)", repository.remove("9780547928227"), true);
+        check("remove(9780547928227) again", repository.remove("9780547928227"), false);
+        check("count() after remove", repository.count(), 6);
+        check("earlier findAll() size", snapshot.size(), 7);
     }
 }
