@@ -7,7 +7,7 @@ public class BookNotAvailableException extends Exception {
     private final String isbn;
 
     public BookNotAvailableException(String isbn) {
-        Objects.requireNonNull(isbn, "isbn must not be null");
+        Objects.requireNonNull(isbn, "ISBN must not be null");
 
         super("Book not available: " + isbn);
         this.isbn = isbn;
