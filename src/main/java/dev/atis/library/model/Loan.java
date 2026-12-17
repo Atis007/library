@@ -39,7 +39,7 @@ public class Loan {
     }
 
     public Optional<LocalDate> returnedOn() {
-        return Optional.of(returnedOn);
+        return Optional.ofNullable(returnedOn);
     }
 
     public void markReturned(LocalDate date) {
