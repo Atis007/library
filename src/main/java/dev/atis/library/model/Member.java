@@ -1,10 +1,11 @@
 package dev.atis.library.model;
 
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public abstract sealed class Member implements Identifiable<Integer>
         permits StudentMember, AdultMember, SeniorMember {
-    private static final String DEFAULT_EMAIL = "unknown@library.local";
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
 
     private static int nextId = 1;
     private final int id;
@@ -15,12 +16,13 @@ public abstract sealed class Member implements Identifiable<Integer>
         Objects.requireNonNull(name, "name must not be null");
         Objects.requireNonNull(email, "email must not be null");
 
-        if (name.isBlank()) {
+        String strippedName = name.strip();
+        if (strippedName.isEmpty()) {
             throw new IllegalArgumentException("name must not be blank");
         }
 
-        this.name = name;
-        this.email = normalizeEmail(email);
+        this.name = strippedName;
+        this.email = validateEmail(email);
         id = nextId++;
     }
 
@@ -39,7 +41,7 @@ public abstract sealed class Member implements Identifiable<Integer>
 
     public void changeEmail(String newEmail) {
         Objects.requireNonNull(newEmail, "email must not be null");
-        this.email = normalizeEmail(newEmail);
+        this.email = validateEmail(newEmail);
     }
 
     public abstract int maxActiveLoans();
@@ -72,7 +74,10 @@ public abstract sealed class Member implements Identifiable<Integer>
                 " <" + email + ">";
     }
 
-    private static String normalizeEmail(String email) {
-        return email.isBlank() ? DEFAULT_EMAIL : email;
+    private static String validateEmail(String email) {
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            throw new IllegalArgumentException("Invalid email: " + email);
+        }
+        return email;
     }
 }

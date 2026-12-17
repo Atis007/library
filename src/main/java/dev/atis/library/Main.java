@@ -39,6 +39,7 @@ public class Main {
         checkCollectionUtils(books);
         checkIsbnValidator();
         checkBookBuilder();
+        checkMemberAndGenre();
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -184,7 +185,7 @@ public class Main {
     private static void checkBookBuilder() {
         System.out.println("=== Book.Builder ISBN ===");
         Book book = book("978-0-13-468599-1", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY);
-        check("isbn(\"978-0-13-468599-1\") stored as", book.isbn(), "9780134685991");
+        check("isbn(\"978-0-13-468599-1\") stored as", book.key(), "9780134685991");
 
         try {
             new Book.Builder().isbn("978-0-13-468599-2");
@@ -198,6 +199,55 @@ public class Main {
             check("isbn(null)", "no exception", "NullPointerException");
         } catch (NullPointerException e) {
             check("isbn(null)", e.getClass().getSimpleName(), "NullPointerException");
+        }
+    }
+
+    private static void checkEmail(Member member, String email, String expected) {
+        String actual;
+        try {
+            member.changeEmail(email);
+            actual = "valid";
+        } catch (IllegalArgumentException e) {
+            actual = "invalid";
+        }
+        check("email \"" + email + "\"", actual, expected);
+    }
+
+    private static void checkMemberAndGenre() {
+        System.out.println("=== Member and Genre ===");
+        Member probe = new AdultMember("  Probe  ", "probe@example.com");
+        check("name() of \"  Probe  \"", probe.name(), "Probe");
+
+        try {
+            new AdultMember("   ", "blank@example.com");
+            check("name \"   \"", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("name \"   \"", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        try {
+            new AdultMember("Bad", "alice@");
+            check("constructor with e-mail \"alice@\"", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("constructor with e-mail \"alice@\"", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        checkEmail(probe, "alice@example.com", "valid");
+        checkEmail(probe, "a.b+c@mail.example.org", "valid");
+        checkEmail(probe, "a@b.c", "valid");
+        checkEmail(probe, "alice@", "invalid");
+        checkEmail(probe, "@example.com", "invalid");
+        checkEmail(probe, "alice@example", "invalid");
+        checkEmail(probe, "alice example@x.com", "invalid");
+
+        check("fromDisplayName(\" science \")", Genre.fromDisplayName(" science "), "Science");
+        check("fromDisplayName(\"SCIENCE\")", Genre.fromDisplayName("SCIENCE"), "Science");
+
+        try {
+            Genre.fromDisplayName("Poetry");
+            check("fromDisplayName(\"Poetry\")", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("fromDisplayName(\"Poetry\")", e.getClass().getSimpleName(), "IllegalArgumentException");
         }
     }
 }

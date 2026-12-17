@@ -24,8 +24,10 @@ public enum Genre {
     public static Genre fromDisplayName(String displayName) {
         Objects.requireNonNull(displayName, "displayName must not be null");
 
+        String stripped = displayName.strip();
+
         for (Genre genre : Genre.values()) {
-            if (genre.displayName().equals(displayName)) {
+            if (genre.displayName().equalsIgnoreCase(stripped)) {
                 return genre;
             }
         }
