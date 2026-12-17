@@ -21,6 +21,7 @@ import dev.atis.library.util.CollectionUtils;
 import java.util.ArrayList;
 
 import dev.atis.library.util.IsbnValidator;
+import dev.atis.library.util.NameFormatter;
 
 import java.util.List;
 
@@ -40,6 +41,7 @@ public class Main {
         checkIsbnValidator();
         checkBookBuilder();
         checkMemberAndGenre();
+        checkNameFormatter();
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -249,5 +251,21 @@ public class Main {
         } catch (IllegalArgumentException e) {
             check("fromDisplayName(\"Poetry\")", e.getClass().getSimpleName(), "IllegalArgumentException");
         }
+    }
+
+    private static void checkDisplayName(String input, String expected) {
+        check("toDisplayName(\"" + input + "\")", NameFormatter.toDisplayName(input), expected);
+    }
+
+    private static void checkNameFormatter() {
+        System.out.println("=== NameFormatter ===");
+        checkDisplayName("Doe, John", "John Doe");
+        checkDisplayName("  Doe,   John ", "John Doe");
+        checkDisplayName("Doe,John", "John Doe");
+        checkDisplayName("Doe , John", "John Doe");
+        checkDisplayName("Tóth, Attila", "Attila Tóth");
+        checkDisplayName("Madonna", "Madonna");
+        checkDisplayName("Smith, John Paul", "Smith, John Paul");
+        checkDisplayName("O'Brien, Pat", "O'Brien, Pat");
     }
 }
