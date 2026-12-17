@@ -1,5 +1,7 @@
 package dev.atis.library.model;
 
+import dev.atis.library.util.IsbnValidator;
+
 import java.util.Comparator;
 import java.util.Objects;
 
@@ -84,7 +86,9 @@ public final class Book implements Comparable<Book>, Identifiable<String> {
         private Genre genre;
 
         public Builder isbn(String isbn) {
-            this.isbn = Objects.requireNonNull(isbn, "isbn must not be null");
+            Objects.requireNonNull(isbn, "isbn must not be null");
+            this.isbn = IsbnValidator.normalize(isbn);
+
             return this;
         }
 

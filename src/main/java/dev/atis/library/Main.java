@@ -38,6 +38,7 @@ public class Main {
         checkLoanService(books, sam);
         checkCollectionUtils(books);
         checkIsbnValidator();
+        checkBookBuilder();
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -177,6 +178,26 @@ public class Main {
             check("normalize(\"978-0-13-468599-2\")", "no exception", "IllegalArgumentException");
         } catch (IllegalArgumentException e) {
             check("normalize(\"978-0-13-468599-2\")", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+    }
+
+    private static void checkBookBuilder() {
+        System.out.println("=== Book.Builder ISBN ===");
+        Book book = book("978-0-13-468599-1", "Effective Java", "Joshua Bloch", 2018, Genre.TECHNOLOGY);
+        check("isbn(\"978-0-13-468599-1\") stored as", book.isbn(), "9780134685991");
+
+        try {
+            new Book.Builder().isbn("978-0-13-468599-2");
+            check("isbn(\"978-0-13-468599-2\")", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("isbn(\"978-0-13-468599-2\")", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        try {
+            new Book.Builder().isbn(null);
+            check("isbn(null)", "no exception", "NullPointerException");
+        } catch (NullPointerException e) {
+            check("isbn(null)", e.getClass().getSimpleName(), "NullPointerException");
         }
     }
 }
