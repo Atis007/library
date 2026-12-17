@@ -5,7 +5,7 @@ import dev.atis.library.exception.LoanLimitExceededException;
 import dev.atis.library.model.Book;
 import dev.atis.library.model.Loan;
 import dev.atis.library.model.Member;
-import dev.atis.library.repository.BookRepository;
+import dev.atis.library.repository.Repository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,10 +15,10 @@ import java.util.Optional;
 
 public class LoanService {
 
-    private final BookRepository books;
+    private final Repository<Book, String> books;
     private final List<Loan> loans = new ArrayList<>();
 
-    public LoanService(BookRepository books) {
+    public LoanService(Repository<Book, String> books) {
         this.books = Objects.requireNonNull(books, "books must not be null");
     }
 
@@ -27,7 +27,7 @@ public class LoanService {
         Objects.requireNonNull(member, "member must not be null");
         Objects.requireNonNull(today, "today must not be null");
 
-        Book book = books.requireByIsbn(isbn);
+        Book book = books.requireByKey(isbn);
 
         if (findOpenLoan(isbn).isPresent()) {
             throw new BookNotAvailableException(isbn);

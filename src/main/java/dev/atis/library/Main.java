@@ -9,6 +9,11 @@ import dev.atis.library.model.StudentMember;
 import dev.atis.library.exception.NotFoundException;
 import dev.atis.library.repository.InMemoryRepository;
 import dev.atis.library.repository.Repository;
+import dev.atis.library.exception.BookNotAvailableException;
+import dev.atis.library.exception.LoanLimitExceededException;
+import dev.atis.library.model.Loan;
+import dev.atis.library.service.LoanService;
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -23,6 +28,7 @@ public class Main {
 
         checkIdentifiable(books, sam);
         checkRepository(books);
+        checkLoanService(books, sam);
     }
 
     private static void check(String label, Object actual, Object expected) {
@@ -102,5 +108,20 @@ public class Main {
         check("remove(9780547928227) again", repository.remove("9780547928227"), false);
         check("count() after remove", repository.count(), 6);
         check("earlier findAll() size", snapshot.size(), 7);
+    }
+
+    private static void checkLoanService(List<Book> books, Member sam)
+            throws BookNotAvailableException, LoanLimitExceededException {
+        System.out.println("=== LoanService ===");
+        LoanService loanService = new LoanService(repositoryOf(books));
+        Loan loan = loanService.checkout(sam, "9780134685991", LocalDate.of(2026, 2, 1));
+        check("checkout(Sam, Effective Java) due", loan.dueOn(), "2026-02-22");
+
+        try {
+            loanService.checkout(sam, "0000000000000", LocalDate.of(2026, 2, 1));
+            check("checkout(Sam, 0000000000000)", "no exception", "NotFoundException");
+        } catch (NotFoundException e) {
+            check("checkout(Sam, 0000000000000)", e.getClass().getSimpleName(), "NotFoundException");
+        }
     }
 }
