@@ -3,7 +3,7 @@ package dev.atis.library.model;
 import java.util.Comparator;
 import java.util.Objects;
 
-public final class Book implements Comparable<Book> {
+public final class Book implements Comparable<Book>, Identifiable<String> {
     private final String isbn;
     private final String title;
     private final String author;
@@ -29,7 +29,8 @@ public final class Book implements Comparable<Book> {
         this.genre = genre;
     }
 
-    public String isbn() {
+    @Override
+    public String key() {
         return isbn;
     }
 

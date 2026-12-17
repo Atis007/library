@@ -17,7 +17,7 @@ public class InMemoryBookRepository implements Iterable<Book>, BookRepository {
         Objects.requireNonNull(book, "book must not be null");
 
         for (int i = 0; i < sizeUsed; i++) {
-            if (Objects.equals(book.isbn(), books[i].isbn())) {
+            if (Objects.equals(book.key(), books[i].key())) {
                 throw new IllegalArgumentException("Book already exists");
             }
         }
@@ -55,7 +55,7 @@ public class InMemoryBookRepository implements Iterable<Book>, BookRepository {
         Objects.requireNonNull(isbn, "isbn must not be null");
 
         for (Book book : this) {
-            if (Objects.equals(book.isbn(), isbn)) {
+            if (Objects.equals(book.key(), isbn)) {
                 return Optional.of(book);
             }
         }

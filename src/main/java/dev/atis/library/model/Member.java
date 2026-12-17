@@ -2,7 +2,8 @@ package dev.atis.library.model;
 
 import java.util.Objects;
 
-public abstract sealed class Member permits StudentMember, AdultMember, SeniorMember {
+public abstract sealed class Member implements Identifiable<Integer>
+        permits StudentMember, AdultMember, SeniorMember {
     private static final String DEFAULT_EMAIL = "unknown@library.local";
 
     private static int nextId = 1;
@@ -23,8 +24,8 @@ public abstract sealed class Member permits StudentMember, AdultMember, SeniorMe
         id = nextId++;
     }
 
-
-    public int id() {
+    @Override
+    public Integer key() {
         return id;
     }
 

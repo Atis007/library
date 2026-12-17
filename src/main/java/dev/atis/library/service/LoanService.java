@@ -70,7 +70,7 @@ public class LoanService {
 
     private Optional<Loan> findOpenLoan(String isbn) {
         for (Loan loan : loans) {
-            if (isbn.equals(loan.book().isbn()) && loan.returnedOn().isEmpty()) {
+            if (isbn.equals(loan.book().key()) && loan.returnedOn().isEmpty()) {
                 return Optional.of(loan);
             }
         }
