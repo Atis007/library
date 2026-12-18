@@ -18,6 +18,7 @@ import dev.atis.library.service.LoanService;
 
 import java.time.LocalDate;
 
+import dev.atis.library.service.WaitList;
 import dev.atis.library.util.CollectionUtils;
 
 import java.util.ArrayList;
@@ -47,6 +48,30 @@ public class Main {
         List<Loan> loans = loanFixture(books, sam, anna, sid);
         checkLoanReport(loans);
         checkCatalogIndex(books);
+        checkWaitList(sam, anna);
+    }
+
+    private static void checkWaitList(Member sam, Member anna) {
+        System.out.println("=== WaitList ===");
+        String ej = "9780134685991";
+        String hobbit = "9780547928227";
+        WaitList waitList = new WaitList();
+
+        check("join(EJ, sam)", waitList.join(ej, sam), 1);
+        check("join(EJ, anna)", waitList.join(ej, anna), 2);
+
+        try {
+            waitList.join(ej, sam);
+            check("join(EJ, sam) again", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("join(EJ, sam) again", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        check("join(HOBBIT, sam)", waitList.join(hobbit, sam), 1);
+        check("size(EJ)", waitList.size(ej), 2);
+        check("next(EJ)", waitList.next(ej), "Optional[StudentMember #1 Sam <sam@uni.edu>]");
+        check("next(EJ)", waitList.next(ej), "Optional[AdultMember #2 Anna <anna@example.com>]");
+        check("next(EJ)", waitList.next(ej), "Optional.empty");
     }
 
     private static List<String> titles(List<Book> books) {
