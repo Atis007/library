@@ -25,6 +25,8 @@ import dev.atis.library.util.NameFormatter;
 
 import java.util.List;
 
+import static dev.atis.library.util.BookFilters.*;
+
 public class Main {
 
     public static void main(String[] args) throws LoanLimitExceededException, BookNotAvailableException {
@@ -47,6 +49,19 @@ public class Main {
         checkCatalogIndex(books);
         checkWaitList(sam, anna);
         checkRecentSearches();
+        checkBookFilters(books);
+    }
+
+    private static void checkBookFilters(List<Book> books) {
+        System.out.println("=== BookFilters ===");
+        Book effectiveJava = books.get(0);
+        check("genre(TECHNOLOGY) on Effective Java", genre(Genre.TECHNOLOGY).test(effectiveJava), true);
+        check("genre(SCIENCE) on Effective Java", genre(Genre.SCIENCE).test(effectiveJava), false);
+        check("after(2017) on Effective Java", after(2017).test(effectiveJava), true);
+        check("after(2018) on Effective Java", after(2018).test(effectiveJava), false);
+        check("titleContains(\"  EFFECTIVE \") on Effective Java", titleContains("  EFFECTIVE ").test(effectiveJava), true);
+        check("titleContains(\"\") on Effective Java", titleContains("").test(effectiveJava), true);
+        check("authorContains(\"bloch\") on Effective Java", authorContains("bloch").test(effectiveJava), true);
     }
 
     private static void checkRecord(RecentSearches searches, String text, String expected) {
