@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 public abstract sealed class Member implements Identifiable<Integer>
         permits StudentMember, AdultMember, SeniorMember {
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)++$");
 
     private static int nextId = 1;
     private final int id;

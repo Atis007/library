@@ -12,6 +12,7 @@ import dev.atis.library.repository.Repository;
 import dev.atis.library.exception.BookNotAvailableException;
 import dev.atis.library.exception.LoanLimitExceededException;
 import dev.atis.library.model.Loan;
+import dev.atis.library.service.CatalogIndex;
 import dev.atis.library.service.LoanReport;
 import dev.atis.library.service.LoanService;
 
@@ -45,6 +46,28 @@ public class Main {
         checkNameFormatter();
         List<Loan> loans = loanFixture(books, sam, anna, sid);
         checkLoanReport(loans);
+        checkCatalogIndex(books);
+    }
+
+    private static List<String> titles(List<Book> books) {
+        List<String> titles = new ArrayList<>();
+        for (Book book : books) {
+            titles.add(book.title());
+        }
+        return titles;
+    }
+
+    private static void checkCatalogIndex(List<Book> books) {
+        System.out.println("=== CatalogIndex ===");
+        CatalogIndex index = new CatalogIndex(books);
+        check("authors()", index.authors(),
+                "[Carl Sagan, Erich Gamma, J. R. R. Tolkien, Joshua Bloch, Robert C. Martin, Stephen Hawking]");
+        check("booksBy(\"Robert C. Martin\") titles", titles(index.booksByAuthor("Robert C. Martin")),
+                "[Clean Code, Clean Architecture]");
+        check("booksBy(\"Nobody\")", index.booksByAuthor("Nobody"), "[]");
+        check("removeOlderThan(1990)", index.removeOlderThanYear(1990), 3);
+        check("authors() after removeOlderThan", index.authors(), "[Erich Gamma, Joshua Bloch, Robert C. Martin]");
+        check("size() after removeOlderThan", index.size(), 4);
     }
 
     private static void check(String label, Object actual, Object expected) {
