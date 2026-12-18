@@ -12,13 +12,10 @@ import dev.atis.library.repository.Repository;
 import dev.atis.library.exception.BookNotAvailableException;
 import dev.atis.library.exception.LoanLimitExceededException;
 import dev.atis.library.model.Loan;
-import dev.atis.library.service.CatalogIndex;
-import dev.atis.library.service.LoanReport;
-import dev.atis.library.service.LoanService;
+import dev.atis.library.service.*;
 
 import java.time.LocalDate;
 
-import dev.atis.library.service.WaitList;
 import dev.atis.library.util.CollectionUtils;
 
 import java.util.ArrayList;
@@ -49,6 +46,22 @@ public class Main {
         checkLoanReport(loans);
         checkCatalogIndex(books);
         checkWaitList(sam, anna);
+        checkRecentSearches();
+    }
+
+    private static void checkRecord(RecentSearches searches, String text, String expected) {
+        searches.record(text);
+        check("record(\"" + text + "\")", searches.asList(), expected);
+    }
+
+    private static void checkRecentSearches() {
+        System.out.println("=== RecentSearches ===");
+        RecentSearches searches = new RecentSearches(3);
+        checkRecord(searches, "java", "[java]");
+        checkRecord(searches, "clean", "[clean, java]");
+        checkRecord(searches, "java", "[java, clean]");
+        checkRecord(searches, "a", "[a, java, clean]");
+        checkRecord(searches, "b", "[b, a, java]");
     }
 
     private static void checkWaitList(Member sam, Member anna) {
