@@ -39,22 +39,14 @@ public class CatalogIndex {
 
     public int removeOlderThanYear(int year){
         int removed = 0;
-        Iterator<List<Book>> authorIterator = index.values().iterator();
-        while(authorIterator.hasNext()) {
-            List<Book> booksOfAuthor = authorIterator.next();
-            Iterator<Book> iterator = booksOfAuthor.iterator();
-            while(iterator.hasNext()){
-                Book book = iterator.next();
-                if(book.year() < year){
-                    iterator.remove();
-                    removed++;
-                }
-            }
 
-            if(booksOfAuthor.isEmpty()){
-                authorIterator.remove();
-            }
+        for(List<Book> booksOfAuthor : index.values()) {
+            int before = booksOfAuthor.size();
+            booksOfAuthor.removeIf(book -> book.year() < year);
+            int after = booksOfAuthor.size();
+            removed += before-after;
         }
+        index.values().removeIf(List::isEmpty);
         return removed;
     }
 }
