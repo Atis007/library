@@ -12,16 +12,7 @@ public final class Book implements Comparable<Book>, Identifiable<String> {
     private final int year;
     private final Genre genre;
 
-    public static final Comparator<Book> BY_YEAR_THEN_TITLE = new Comparator<Book>() {
-        @Override
-        public int compare(Book a, Book b) {
-            int byYear = Integer.compare(a.year(), b.year());
-            if (byYear != 0) {
-                return byYear;
-            }
-            return a.title().compareTo(b.title());
-        }
-    };
+    public static final Comparator<Book> BY_YEAR_THEN_TITLE = Comparator.comparingInt(Book::year).thenComparing(Book::title);
 
     private Book(String isbn, String title, String author, int year, Genre genre) {
         this.isbn = isbn;

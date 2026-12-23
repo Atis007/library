@@ -1,6 +1,7 @@
 package dev.atis.library.util;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -10,16 +11,9 @@ public final class CollectionUtils {
     public static <T extends Comparable<? super T>> Optional<T> maxOf(Collection<? extends T> items) {
         Objects.requireNonNull(items, "items cannot be null");
 
-        if (items.isEmpty()) {
-            return Optional.empty();
-        }
-        T max = items.iterator().next();
-        for (T item : items) {
-            if (item.compareTo(max) > 0) {
-                max = item;
-            }
-        }
-        return Optional.of(max);
+        return items.stream()
+                .<T>map(item -> item)
+                .max(Comparator.naturalOrder());
     }
 
     public static <T> void copyInto(Collection<? super T> target, Collection<? extends T> source) {

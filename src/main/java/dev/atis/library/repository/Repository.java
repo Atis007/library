@@ -19,10 +19,6 @@ public interface Repository<T extends Identifiable<K>, K> {
     int count();
 
     default T requireByKey(K key){
-        Optional<T> item = findByKey(key);
-        if(item.isEmpty()) {
-            throw new NotFoundException("No item with key " + key);
-        }
-        return item.get();
+        return findByKey(key).orElseThrow(() -> new NotFoundException("No item with key " + key));
     }
 }

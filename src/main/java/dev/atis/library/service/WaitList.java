@@ -8,11 +8,8 @@ public class WaitList {
 
     private final Map<String, Queue<Member>> queuesByIsbn = new HashMap<>();
     public int join(String isbn, Member member) {
-        Queue<Member> queue = queuesByIsbn.get(isbn);
-        if(queue == null) {
-            queue = new ArrayDeque<>();
-            queuesByIsbn.put(isbn, queue);
-        }
+        Queue<Member> queue = queuesByIsbn.computeIfAbsent(isbn, key -> new ArrayDeque<>());
+
         if(queue.contains(member)) {
             throw new IllegalArgumentException("Member is already waiting for " + isbn);
         }
@@ -22,12 +19,7 @@ public class WaitList {
     }
 
     public Optional<Member> next(String isbn) {
-        Queue<Member> queue = queuesByIsbn.get(isbn);
-        if(queue == null || queue.isEmpty()) {
-            return Optional.empty();
-        }
-
-        return Optional.of(queue.remove());
+        return Optional.ofNullable(queuesByIsbn.get(isbn)).map(Queue::poll);
     }
 
     public int size(String isbn) {

@@ -9,12 +9,7 @@ public class CatalogIndex {
     Map<String, List<Book>> index = new TreeMap<>();
     public CatalogIndex(Collection<Book> books) {
         for(Book book : books){
-            List<Book> booksOfAuthor = index.get(book.author());
-            if(booksOfAuthor == null){
-                booksOfAuthor = new ArrayList<>();
-                index.put(book.author(), booksOfAuthor);
-            }
-            booksOfAuthor.add(book);
+            index.computeIfAbsent(book.author(), author -> new ArrayList<>()).add(book);
         }
     }
 
@@ -30,11 +25,9 @@ public class CatalogIndex {
     }
 
     public int size() {
-        int size = 0;
-        for (List<Book> booksOfAuthor : index.values()) {
-            size += booksOfAuthor.size();
-        }
-        return size;
+        return index.values().stream()
+                .mapToInt(List::size)
+                .sum();
     }
 
     public int removeOlderThanYear(int year){

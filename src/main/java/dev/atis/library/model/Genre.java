@@ -1,5 +1,6 @@
 package dev.atis.library.model;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 public enum Genre {
@@ -26,12 +27,9 @@ public enum Genre {
 
         String stripped = displayName.strip();
 
-        for (Genre genre : Genre.values()) {
-            if (genre.displayName().equalsIgnoreCase(stripped)) {
-                return genre;
-            }
-        }
-
-        throw new IllegalArgumentException("Unknown genre: " + displayName);
+        return Arrays.stream(Genre.values())
+                .filter(genre -> genre.displayName().equalsIgnoreCase(stripped))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown genre: " + displayName));
     }
 }

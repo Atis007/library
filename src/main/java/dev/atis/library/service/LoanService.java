@@ -45,25 +45,19 @@ public class LoanService {
     public int activeLoans(Member member) {
         Objects.requireNonNull(member, "member must not be null");
 
-        int active = 0;
-        for (Loan loan : loans) {
-            if (loan.member().equals(member) && loan.returnedOn().isEmpty()) {
-                active++;
-            }
-        }
-        return active;
+        return (int) loans.stream()
+                .filter(loan -> loan.member().equals(member) && loan.returnedOn().isEmpty())
+                .count();
     }
 
     public Loan returnBook(String isbn, LocalDate today) {
         Objects.requireNonNull(isbn, "ISBN must not be null");
         Objects.requireNonNull(today, "today must not be null");
 
-        Optional<Loan> openLoan = findOpenLoan(isbn);
-        if (openLoan.isEmpty()) {
-            throw new IllegalStateException("No open loan for ISBN " + isbn);
-        }
-
-        Loan loan = openLoan.get();
+        Loan loan = loans.stream()
+                .filter(l -> isbn.equals(l.book().key()) && l.returnedOn().isEmpty())
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No open loan for ISBN " + isbn));
         loan.markReturned(today);
         return loan;
     }

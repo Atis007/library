@@ -1,5 +1,7 @@
 package dev.atis.library.util;
 
+import java.util.stream.IntStream;
+
 public final class IsbnValidator {
     private IsbnValidator() {
     }
@@ -28,20 +30,12 @@ public final class IsbnValidator {
     }
 
     private static boolean hasValidChecksum(String isbn) {
-        int sum = 0;
-        int digit = 1;
+        String digits = isbn.replace("-", "").replace(" ", "");
 
-        for (int i = 0; i < isbn.length(); i++) {
-            char c = isbn.charAt(i);
+        int sum = IntStream.range(0, 12)
+                .map(i -> Character.getNumericValue(digits.charAt(i)) * (i % 2 == 0 ? 1 : 3))
+                .sum();
 
-            if (Character.isDigit(c)) {
-                int value = Character.getNumericValue(c);
-                value = digit % 2 == 0 ? value * 3 : value;
-                sum += value;
-                digit++;
-            }
-        }
-
-        return sum % 10 == 0;
+        return (sum + Character.getNumericValue(digits.charAt(12))) % 10 == 0;
     }
 }

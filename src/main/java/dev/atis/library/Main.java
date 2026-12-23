@@ -173,11 +173,7 @@ public class Main {
     }
 
     private static List<String> titles(List<Book> books) {
-        List<String> titles = new ArrayList<>();
-        for (Book book : books) {
-            titles.add(book.title());
-        }
-        return titles;
+        return books.stream().map(Book::title).toList();
     }
 
     private static void checkCatalogIndex(List<Book> books) {

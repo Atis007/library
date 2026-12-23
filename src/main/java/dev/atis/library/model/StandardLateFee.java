@@ -1,23 +1,18 @@
 package dev.atis.library.model;
 
 public enum StandardLateFee implements LateFeeRule {
-    NONE {
-        @Override
-        public long feeInCents(long daysLate) {
-            return 0;
-        }
-    },
-    FLAT_PER_DAY {
-        @Override
-        public long feeInCents(long daysLate) {
-            return 50 * daysLate;
-        }
-    },
-    CAPPED {
-        @Override
-        public long feeInCents(long daysLate) {
-            long fee = 50 * daysLate;
-            return fee > 1000 ? 1000 : fee;
-        }
-    };
+    NONE(_ -> 0),
+    FLAT_PER_DAY(daysLate -> 50 * daysLate),
+    CAPPED(daysLate -> Math.min(50 * daysLate, 1000));
+
+    private final LateFeeRule rule;
+
+    StandardLateFee(LateFeeRule rule) {
+        this.rule = rule;
+    }
+
+    @Override
+    public long feeInCents(long daysLate) {
+        return rule.feeInCents(daysLate);
+    }
 }
