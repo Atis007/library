@@ -25,6 +25,7 @@ import dev.atis.library.util.IsbnValidator;
 import dev.atis.library.util.NameFormatter;
 
 import java.util.List;
+import java.util.Map;
 
 import static dev.atis.library.util.BookFilters.*;
 
@@ -52,6 +53,34 @@ public class Main {
         checkRecentSearches();
         checkBookFilters(books);
         checkCatalogService(books);
+        checkLoanAnalytics(loans, sam, anna, sid, tom);
+    }
+
+    private static void checkLoanAnalytics(List<Loan> loans, Member sam, Member anna, Member sid, Member tom) {
+        System.out.println("=== LoanAnalytics ===");
+        LocalDate today = LocalDate.of(2026, 3, 1);
+
+        Map<Boolean, List<Loan>> split = LoanAnalytics.splitOverdue(loans, today);
+        check("splitOverdue true titles",
+                split.get(true).stream().map(loan -> loan.book().title()).toList(), "[Cosmos]");
+        check("splitOverdue false size", split.get(false).size(), 5);
+
+        check("anyOverdue(loans, today)", LoanAnalytics.anyOverdue(loans, today), true);
+        check("totalLateFeeCents(loans)", LoanAnalytics.totalLateFeeInCents(loans), 600);
+        check("topBorrowed(loans, 2)", LoanAnalytics.topBorrowed(loans, 2), "[Effective Java, Clean Code]");
+        check("topBorrowed(loans, 0)", LoanAnalytics.topBorrowed(loans, 0), "[]");
+
+        try {
+            LoanAnalytics.topBorrowed(loans, -1);
+            check("topBorrowed(loans, -1)", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("topBorrowed(loans, -1)", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        check("membersWithoutLoans names",
+                LoanAnalytics.membersWithoutLoans(List.of(sam, anna, sid, tom), loans).stream()
+                        .map(Member::name).toList(),
+                "[Tom]");
     }
 
     private static void checkCatalogService(List<Book> books) {
