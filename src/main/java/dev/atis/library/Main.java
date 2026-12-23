@@ -16,6 +16,7 @@ import dev.atis.library.service.*;
 
 import java.time.LocalDate;
 
+import dev.atis.library.util.CatalogService;
 import dev.atis.library.util.CollectionUtils;
 
 import java.util.ArrayList;
@@ -50,6 +51,46 @@ public class Main {
         checkWaitList(sam, anna);
         checkRecentSearches();
         checkBookFilters(books);
+        checkCatalogService(books);
+    }
+
+    private static void checkCatalogService(List<Book> books) {
+        System.out.println("=== CatalogService ===");
+        CatalogService catalog = new CatalogService(repositoryOf(books));
+
+        check("find(genre(TECHNOLOGY).and(after(2010)))",
+                titles(catalog.find(genre(Genre.TECHNOLOGY).and(after(2010)))),
+                "[Clean Architecture, Effective Java]");
+        check("find(genre(SCIENCE).or(genre(FICTION)))",
+                titles(catalog.find(genre(Genre.SCIENCE).or(genre(Genre.FICTION)))),
+                "[A Brief History of Time, Cosmos, The Hobbit]");
+        check("find(genre(TECHNOLOGY).negate().and(after(1950)))",
+                titles(catalog.find(genre(Genre.TECHNOLOGY).negate().and(after(1950)))),
+                "[A Brief History of Time, Cosmos]");
+
+        check("search(\"CLEAN\")", titles(catalog.search("CLEAN")), "[Clean Architecture, Clean Code]");
+        check("search(\"martin\")", titles(catalog.search("martin")), "[Clean Architecture, Clean Code]");
+        check("search(\"sagan\")", titles(catalog.search("sagan")), "[Cosmos]");
+        check("search(\"zzz\")", titles(catalog.search("zzz")), "[]");
+
+        try {
+            catalog.search("  ");
+            check("search(\"  \")", "no exception", "IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            check("search(\"  \")", e.getClass().getSimpleName(), "IllegalArgumentException");
+        }
+
+        check("countByGenre()", catalog.countByGenre(), "{Fiction=1, Science=2, Technology=4}");
+        check("titlesByAuthor()", catalog.titlesByAuthor(),
+                "{Carl Sagan=[Cosmos], Erich Gamma=[Design Patterns], J. R. R. Tolkien=[The Hobbit], "
+                        + "Joshua Bloch=[Effective Java], Robert C. Martin=[Clean Architecture, Clean Code], "
+                        + "Stephen Hawking=[A Brief History of Time]}");
+        check("latestYearByAuthor()", catalog.latestYearByAuthor(),
+                "{Carl Sagan=1980, Erich Gamma=1994, J. R. R. Tolkien=1937, Joshua Bloch=2018, "
+                        + "Robert C. Martin=2017, Stephen Hawking=1988}");
+        check("oldest() title", catalog.oldest().map(Book::title), "Optional[The Hobbit]");
+        check("titleList(SCIENCE)", catalog.titleList(Genre.SCIENCE), "[A Brief History of Time, Cosmos]");
+        check("titleList(CHILDREN)", catalog.titleList(Genre.CHILDREN), "[]");
     }
 
     private static void checkBookFilters(List<Book> books) {
