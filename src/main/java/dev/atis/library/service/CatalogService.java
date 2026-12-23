@@ -1,4 +1,4 @@
-package dev.atis.library.util;
+package dev.atis.library.service;
 
 import dev.atis.library.model.Book;
 import dev.atis.library.model.Genre;

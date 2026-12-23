@@ -16,7 +16,7 @@ import dev.atis.library.service.*;
 
 import java.time.LocalDate;
 
-import dev.atis.library.util.CatalogService;
+import dev.atis.library.service.CatalogService;
 import dev.atis.library.util.CollectionUtils;
 
 import java.util.ArrayList;

@@ -26,8 +26,8 @@ The project uses no framework. Spring is out of scope here; this repository is a
 | v0.1 | Core model | done |
 | v0.2 | Contracts and failures | done |
 | v0.3 | Generics, text, collections | done |
-| v0.4 | Lambdas and streams | in progress |
-| v0.5 | Testing and logging | planned |
+| v0.4 | Lambdas and streams | done |
+| v0.5 | Testing and logging | in progress |
 | v0.6 | Files and serialization | planned |
 | v0.7 | Layered architecture and design patterns | planned |
 | v0.8 | Database access with JDBC | planned |
@@ -110,7 +110,7 @@ Constraints: no lambdas and no streams yet.
 - Composable book filters with `Predicate`.
 - A catalogue service built on stream pipelines.
 - Loan analytics: partitioning, grouping with merge functions, summing, and a top-borrowed ranking.
-- A rewrite of selected v0.3 code with streams and `removeIf`, only where v0.3 had to avoid them.
+- A rewrite of selected earlier code with lambdas, method references, streams and `removeIf`.
 
 Constraints: no parallel streams, no stream reuse, no mutation of outside state from inside a pipeline.
 
